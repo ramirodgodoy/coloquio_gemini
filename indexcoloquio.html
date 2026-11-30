@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ramiro David Godoy · Los medios argentinos en la era de la IA (TIF · FSoc - UBA)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ================= VARIABLES EDITORIALES (CLARO / OSCURO) ================= */
+    :root,
+    [data-theme="light"] {
+      --bg: #F9F9F7;
+      --bg-elevated: rgba(255, 255, 255, 0.88);
+      --bg-subtle: #F1F1EE;
+      --text: #111111;
+      --text-secondary: #484846;
+      --text-muted: #72726F;
+      --border: rgba(17, 17, 17, 0.11);
+      --border-strong: #111111;
+      --accent: #D94E1F;
+      --accent-soft: rgba(217, 78, 31, 0.12);
+      --accent-2: #16697A;
+      --accent-2-soft: rgba(22, 105, 122, 0.12);
+      --accent-3: #6D4AFF;
+      --accent-3-soft: rgba(109, 74, 255, 0.12);
+      --blob-1: rgba(217, 78, 31, 0.22);
+      --blob-2: rgba(22, 105, 122, 0.20);
+      --blob-3: rgba(109, 74, 255, 0.18);
+      --geo-stroke: rgba(17, 17, 17, 0.14);
+      --grid-line: rgba(17, 17, 17, 0.032);
+      --nav-bg: rgba(249, 249, 247, 0.85);
+      --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.04);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.22);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B0B0E;
+      --bg-elevated: rgba(22, 22, 27, 0.86);
+      --bg-subtle: #1D1D23;
+      --text: #F4F4F2;
+      --text-secondary: #B8B8B4;
+      --text-muted: #82827E;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: #F4F4F2;
+      --accent: #FF6333;
+      --accent-soft: rgba(255, 99, 51, 0.16);
+      --accent-2: #38A3B8;
+      --accent-2-soft: rgba(56, 163, 184, 0.16);
+      --accent-3: #9D85FF;
+      --accent-3-soft: rgba(157, 133, 255, 0.16);
+      --blob-1: rgba(255, 99, 51, 0.26);
+      --blob-2: rgba(56, 163, 184, 0.22);
+      --blob-3: rgba(157, 133, 255, 0.24);
+      --geo-stroke: rgba(255, 255, 255, 0.14);
+      --grid-line: rgba(255, 255, 255, 0.03);
+      --nav-bg: rgba(11, 11, 14, 0.85);
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* ================= FONDO ABSTRACTO: DEGRADÉ + LÍNEAS Y GEOMETRÍA ================= */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 52px 52px;
+    }
+
+    .abstract-blob {
+      position: absolute;
+      filter: blur(78px);
+      will-change: transform, border-radius;
+      opacity: 0.95;
+    }
+
+    .blob-coral {
+      width: 480px;
+      height: 480px;
+      top: -120px;
+      right: -90px;
+      background: radial-gradient(circle at 35% 35%, var(--blob-1), transparent 72%);
+      border-radius: 58% 42% 65% 35% / 44% 56% 44% 56%;
+      animation: morphDriftA 18s ease-in-out infinite alternate;
+    }
+
+    .blob-teal {
+      width: 540px;
+      height: 540px;
+      top: 32%;
+      left: -170px;
+      background: radial-gradient(circle at 60% 45%, var(--blob-2), transparent 72%);
+      border-radius: 42% 58% 37% 63% / 53% 41% 59% 47%;
+      animation: morphDriftB 22s ease-in-out infinite alternate;
+    }
+
+    .blob-violet {
+      width: 460px;
+      height: 460px;
+      bottom: -110px;
+      right: 4%;
+      background: radial-gradient(circle at 50% 50%, var(--blob-3), transparent 72%);
+      border-radius: 63% 37% 52% 48% / 38% 62% 38% 62%;
+      animation: morphDriftC 20s ease-in-out infinite alternate;
+    }
+
+    /* Capa vectorial de líneas y formas geométricas nítidas */
+    .geo-vector-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .geo-spin-cw {
+      transform-origin: 85% 18%;
+      animation: orbitSpin 48s linear infinite;
+    }
+
+    .geo-spin-ccw {
+      transform-origin: 12% 68%;
+      animation: orbitSpinReverse 56s linear infinite;
+    }
+
+    .geo-float-shape {
+      animation: geoDrift 16s ease-in-out infinite alternate;
+    }
+
+    .geo-float-shape-2 {
+      animation: geoDriftAlt 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes morphDriftA {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-55px, 60px) scale(1.08); }
+      100% { transform: translate(-20px, 110px) scale(0.96); }
+    }
+
+    @keyframes morphDriftB {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(75px, -45px) scale(1.10); }
+      100% { transform: translate(35px, 65px) scale(0.98); }
+    }
+
+    @keyframes morphDriftC {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-60px, -70px) scale(1.07); }
+      100% { transform: translate(25px, -30px) scale(0.95); }
+    }
+
+    @keyframes orbitSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbitSpinReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes geoDrift {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(18px, -24px) rotate(12deg); }
+    }
+
+    @keyframes geoDriftAlt {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-22px, 20px) rotate(-14deg); }
+    }
+
+    /* Barra superior de progreso de lectura */
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 100;
+      transition: width 0.1s linear;
+    }
+
+    /* ================= NAVEGACIÓN STICKY MÓVIL ================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-right: 0.5rem;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 0.38rem 0.68rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.38rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--text);
+    }
+
+    /* ================= CONTENEDOR EDITORIAL PRINCIPAL ================= */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 1.15rem;
+    }
+
+    section {
+      padding: 3.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    /* ================= CABECERA / PERFIL ESTILO ALVARO LIUZZI ================= */
+    .hero-section {
+      padding-top: 2.5rem;
+      padding-bottom: 3.25rem;
+    }
+
+    .author-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar-frame {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .author-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .author-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .author-role {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .author-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--accent);
+      text-decoration: none;
+      margin-top: 0.15rem;
+      font-weight: 700;
+    }
+
+    .author-contact:hover {
+      text-decoration: underline;
+    }
+
+    .inst-tag {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.32rem 0.72rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5.5vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .hero-subtitle {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(1.28rem, 3.2vw, 1.65rem);
+      line-height: 1.35;
+      color: var(--text-secondary);
+      max-width: 760px;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem 2.25rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-meta-strip div span {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .hero-meta-strip div strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* ================= TIPOGRAFÍA DE SECCIONES ================= */
+    .sec-index {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .sec-title {
+      font-size: clamp(1.55rem, 3.8vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.6rem;
+    }
+
+    .sec-lead {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 720px;
+      margin-bottom: 1.75rem;
+    }
+
+    /* ================= BLOQUE HIPÓTESIS EDITORIAL ================= */
+    .manifesto-quote {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.4rem 1.35rem;
+      margin: 1.5rem 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .manifesto-quote .label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.45rem;
+    }
+
+    .manifesto-quote p {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(1.22rem, 3vw, 1.48rem);
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    /* ================= GRILLAS Y TARJETAS MINIMALISTAS ================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 720px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 680px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--text-muted);
+    }
+
+    .card h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      color: var(--text);
+    }
+
+    .card p,
+    .card li {
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+    }
+
+    .clean-list {
+      padding-left: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    /* ================= CONTADORES ANIMADOS (SCROLL-TRIGGERED) ================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 680px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-card.highlight {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .stat-value {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(1.85rem, 4.5vw, 2.45rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--text);
+      display: block;
+    }
+
+    .stat-card.highlight .stat-value {
+      color: var(--accent);
+    }
+
+    .stat-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.35rem;
+      display: block;
+      line-height: 1.35;
+    }
+
+    /* ================= VISUALIZACIÓN DE DATOS: COMPOSICIÓN CORPUS ================= */
+    .viz-box {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .viz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .viz-header strong {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .viz-header span {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .bar-track {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+      gap: 2px;
+      margin-bottom: 0.85rem;
+    }
+
+    .seg-1 { width: 95.3%; background: var(--text); }
+    .seg-2 { width: 3.1%; background: var(--accent); min-width: 10px; }
+    .seg-3 { width: 1.6%; background: var(--accent-2); min-width: 8px; }
+
+    .viz-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 0.38rem;
+    }
+
+    /* ================= FLUJO DE SCRAPING (4 PASOS) ================= */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+
+    @media (min-width: 720px) {
+      .pipeline-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .pipe-step {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .pipe-step.warn { border-left: 3px solid var(--accent); }
+    .pipe-step.ok { border-left: 3px solid var(--accent-2); }
+
+    .pipe-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .pipe-step.warn .pipe-tag { color: var(--accent); }
+    .pipe-step.ok .pipe-tag { color: var(--accent-2); }
+
+    /* ================= DIAGRAMA DE VENN INTERACTIVO (SIN RECUADRO NEGRO) ================= */
+    .venn-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (min-width: 760px) {
+      .venn-layout {
+        grid-template-columns: 1.05fr 1fr;
+      }
+    }
+
+    .venn-stage {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .venn-svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .venn-node {
+      cursor: pointer;
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .venn-node:focus,
+    .venn-node:focus-visible,
+    .venn-node:active {
+      outline: none !important;
+    }
+
+    .venn-circle {
+      transition: fill-opacity 0.28s ease, stroke-width 0.28s ease, stroke-opacity 0.28s ease;
+    }
+
+    .venn-node:not(.active) .venn-circle {
+      fill-opacity: 0.08;
+      stroke-opacity: 0.45;
+      stroke-width: 1.5;
+    }
+
+    .venn-node:not(.active):hover .venn-circle {
+      fill-opacity: 0.18;
+      stroke-opacity: 0.8;
+    }
+
+    .venn-node.active .venn-circle {
+      fill-opacity: 0.34;
+      stroke-opacity: 1;
+      stroke-width: 2.8;
+    }
+
+    .venn-hint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      text-align: center;
+    }
+
+    .pillar-panel {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow-card);
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: border-color 0.25s ease;
+    }
+
+    /* ================= GRILLA ESTRICTA 2x2 PARA LOS 4 EJES ================= */
+    .ejes-2x2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 640px) {
+      .ejes-2x2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .eje-card {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.1rem;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .eje-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--text);
+    }
+
+    .eje-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .eje-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .eje-summary {
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .eje-action {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= COMPARADOR INTERACTIVO MACRO VS MICRO ================= */
+    .comparator-box {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.3rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .toggle-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: var(--bg-subtle);
+      padding: 0.32rem;
+      border-radius: 10px;
+      margin: 0.85rem 0 1.15rem;
+    }
+
+    .toggle-option {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .toggle-option.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    /* ================= VENTANA MODAL DE LECTURA (4 EJES) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .modal-head {
+      padding: 1.2rem 1.3rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .modal-close {
+      appearance: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .modal-content {
+      padding: 1.35rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-foot {
+      padding: 0.85rem 1.3rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-subtle);
+    }
+
+    .btn-mini {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-mini:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ================= ANIMACIÓN DE APARICIÓN SUAVE ================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1.15rem 3rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fondo abstracto: degradés cromáticos + líneas y formas geométricas -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="abstract-blob blob-coral"></div>
+    <div class="abstract-blob blob-teal"></div>
+    <div class="abstract-blob blob-violet"></div>
+
+    <svg class="geo-vector-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <!-- Líneas diagonales editoriales -->
+      <line x1="-80" y1="210" x2="540" y2="-60" stroke="var(--geo-stroke)" stroke-width="1" />
+      <line x1="920" y1="960" x2="1520" y2="540" stroke="var(--geo-stroke)" stroke-width="1" />
+      <line x1="80" y1="920" x2="420" y2="580" stroke="var(--geo-stroke)" stroke-width="1" stroke-dasharray="6 6" />
+      <line x1="1080" y1="-40" x2="1380" y2="340" stroke="var(--geo-stroke)" stroke-width="1" stroke-dasharray="4 8" />
+
+      <!-- Sistema orbital superior derecho -->
+      <g class="geo-spin-cw">
+        <circle cx="1220" cy="170" r="155" fill="none" stroke="var(--geo-stroke)" stroke-width="1" stroke-dasharray="8 8" />
+        <circle cx="1220" cy="170" r="105" fill="none" stroke="var(--geo-stroke)" stroke-width="1" />
+        <circle cx="1375" cy="170" r="5" fill="var(--accent)" opacity="0.65" />
+        <circle cx="1115" cy="170" r="4" fill="var(--accent-2)" opacity="0.65" />
+      </g>
+
+      <!-- Sistema orbital inferior izquierdo -->
+      <g class="geo-spin-ccw">
+        <circle cx="175" cy="640" r="135" fill="none" stroke="var(--geo-stroke)" stroke-width="1" stroke-dasharray="10 6" />
+        <polygon points="175,545 258,688 92,688" fill="none" stroke="var(--geo-stroke)" stroke-width="1" />
+        <circle cx="175" cy="505" r="4.5" fill="var(--accent-3)" opacity="0.65" />
+      </g>
+
+      <!-- Formas geométricas flotantes (rombo, triángulo y cruz técnica) -->
+      <g class="geo-float-shape">
+        <rect x="1150" y="610" width="64" height="64" transform="rotate(45 1182 642)" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.45" />
+        <circle cx="1182" cy="642" r="3.5" fill="var(--accent)" opacity="0.6" />
+      </g>
+
+      <g class="geo-float-shape-2">
+        <polygon points="260,250 296,312 224,312" fill="none" stroke="var(--accent-2)" stroke-width="1.2" opacity="0.45" />
+        <!-- Cruz de registro tipográfico -->
+        <line x1="1010" y1="360" x2="1034" y2="360" stroke="var(--geo-stroke)" stroke-width="1.2" />
+        <line x1="1022" y1="348" x2="1022" y2="372" stroke="var(--geo-stroke)" stroke-width="1.2" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="read-progress" id="readProgress"></div>
+
+  <!-- ================= NAVEGACIÓN STICKY HORIZONTAL ================= -->
+  <nav class="top-nav" aria-label="Navegación principal">
+    <div class="nav-inner">
+      <div class="nav-links" id="navLinks">
+        <a href="#inicio" class="nav-link active">Inicio</a>
+        <a href="#problema" class="nav-link">Problema</a>
+        <a href="#corpus" class="nav-link">Corpus</a>
+        <a href="#teoria" class="nav-link">Teoría</a>
+        <a href="#ejes" class="nav-link">4 Ejes</a>
+        <a href="#conclusiones" class="nav-link">Conclusiones</a>
+        <a href="#bitacora" class="nav-link">Bitácora</a>
+      </div>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Cambiar tema de color">
+        <span id="themeIcon">◐</span> <span id="themeLabel">Oscuro</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ================= 01 · PERFIL Y PORTADA EDITORIAL ================= -->
+    <section id="inicio" class="hero-section">
+      <div class="author-bar">
+        <div class="avatar-frame">
+          <img
+            src="avatar.jpg"
+            onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='avatar.png';}"
+            alt="Ramiro David Godoy"
+          />
+        </div>
+        <div class="author-info">
+          <div class="author-name">Ramiro David Godoy</div>
+          <div class="author-role">Investigador de IA y medios · Comunicación Social - UBA</div>
+          <a href="mailto:godoyramiro.rg@gmail.com" class="author-contact">godoyramiro.rg@gmail.com ↗</a>
+        </div>
+      </div>
+
+      <span class="inst-tag">Trabajo Integrador Final (TIF) - FSoc - UBA</span>
+      <h1 class="hero-title">Los medios argentinos en la era de la Inteligencia Artificial</h1>
+      <p class="hero-subtitle">
+        Un análisis crítico del discurso sobre rutinas, poder algorítmico y régimen de verdad en el vínculo entre IA y periodismo.
+      </p>
+
+      <div class="hero-meta-strip">
+        <div>
+          <span>Recorte temporal</span>
+          <strong>Enero – Septiembre 2026</strong>
+        </div>
+        <div>
+          <span>Seminario TIF</span>
+          <strong>Docente: Marcelo Babio</strong>
+        </div>
+        <div>
+          <span>Universo empírico</span>
+          <strong>191 unidades relevadas</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 · PROBLEMA E HIPÓTESIS ================= -->
+    <section id="problema" class="reveal">
+      <span class="sec-index">01 / Problema y contexto</span>
+      <h2 class="sec-title">Más allá del reemplazo humano</h2>
+      <p class="sec-lead">
+        Los medios digitales argentinos no construyen a la IA como un mero reemplazo técnico, sino como una tecnología que reconfigura el oficio mientras disputa contenido, tráfico y legitimidad.
+      </p>
+
+      <div class="manifesto-quote">
+        <span class="label">Hipótesis Central</span>
+        <p>
+          En los medios argentinos, la IA se construye discursivamente a través de una modalización que la presenta como una <strong>amenaza para la labor periodística</strong> y, en última instancia, para la <strong>libertad de información</strong> que las empresas mediáticas garantizan y defienden.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Escenario regional (ILIA 2025)</h3>
+          <p>Argentina figura como país adoptante: la IA generativa pasó de la prueba al uso cotidiano integrado, aunque persisten brechas de inversión y gobernanza.</p>
+        </div>
+        <div class="card">
+          <h3>Definición operativa</h3>
+          <p>Estudio de los agentes que reciben percepciones de su entorno y ejecutan acciones orientadas a objetivos (Russell y Norvig, vía Babio, 2024).</p>
+        </div>
+        <div class="card">
+          <h3>Recorte del corpus</h3>
+          <p>Medios digitales argentinos (ene–sep 2026), focalizando exclusivamente en notas centradas en el vínculo IA–periodismo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 · DATOS DUROS, CORPUS Y SCRAPING ================= -->
+    <section id="corpus" class="reveal">
+      <span class="sec-index">02 / Evidencia empírica y metodología</span>
+      <h2 class="sec-title">Corpus final y proceso de recolección</h2>
+      <p class="sec-lead">
+        Triangulación metodológica entre búsqueda manual, web scraping automatizado en Python y rastreo asistido para evitar sesgos de selección.
+      </p>
+
+      <!-- Cifras animadas al llegar con el scroll -->
+      <div class="stats-grid" id="statsSection">
+        <div class="stat-card highlight">
+          <span class="stat-value" data-target="191">0</span>
+          <span class="stat-desc">Unidades totales en el corpus final</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" data-target="182">0</span>
+          <span class="stat-desc">Artículos de prensa digital argentina</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" data-target="97" data-suffix="%">0%</span>
+          <span class="stat-desc">Periodistas que ya usan IA (TN / ADEPA)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" data-target="9">0</span>
+          <span class="stat-desc">Piezas audiovisuales (6) e informes (3)</span>
+        </div>
+      </div>
+
+      <!-- Visualización proporcional del corpus -->
+      <div class="viz-box">
+        <div class="viz-header">
+          <strong>Distribución material del corpus (191 unidades)</strong>
+          <span>17 medios e instituciones</span>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="seg-1" title="182 artículos digitales (95.3%)"></div>
+          <div class="seg-2" title="6 piezas audiovisuales (3.1%)"></div>
+          <div class="seg-3" title="3 informes institucionales (1.6%)"></div>
+        </div>
+        <div class="viz-legend">
+          <span><i class="dot" style="background:var(--text);"></i>182 Artículos (95,3%)</span>
+          <span><i class="dot" style="background:var(--accent);"></i>6 Videos (3,1%)</span>
+          <span><i class="dot" style="background:var(--accent-2);"></i>3 Informes marco (1,6%)</span>
+        </div>
+      </div>
+
+      <!-- Flujo técnico del scraping -->
+      <div class="viz-box">
+        <div class="viz-header">
+          <strong>El proceso de scraping: límites de la máquina y criterio humano</strong>
+          <span>4 etapas</span>
+        </div>
+        <div class="pipeline-grid">
+          <div class="pipe-step warn">
+            <span class="pipe-tag">Paso 1 · Límite LLM</span>
+            <h3>Prompts directos</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary);">Fallo por enlaces inexistentes o alucinados y falta de acceso directo a archivos web.</p>
+          </div>
+          <div class="pipe-step warn">
+            <span class="pipe-tag">Paso 2 · Bloqueo</span>
+            <h3>Scraping directo</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary);">Firewalls y protecciones técnicas bloquearon reiteradamente el rastreo directo a portales.</p>
+          </div>
+          <div class="pipe-step ok">
+            <span class="pipe-tag">Paso 3 · Giro técnico</span>
+            <h3>Google News RSS</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary);">Scripts en Python conectados al cable oficial de noticias filtrando por dominio.</p>
+          </div>
+          <div class="pipe-step ok">
+            <span class="pipe-tag">Paso 4 · Criterio</span>
+            <h3>Corte mes a mes</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary);">Superación del tope de 100 resultados + limpieza humana de duplicados y falsos positivos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 · MARCO TEÓRICO (DIAGRAMA DE VENN INTERACTIVO) ================= -->
+    <section id="teoria" class="reveal">
+      <span class="sec-index">03 / Andamiaje teórico</span>
+      <h2 class="sec-title">Tres pilares conceptuales en simultáneo</h2>
+      <p class="sec-lead">
+        Tocá cualquiera de los tres globos del diagrama para explorar cómo cada perspectiva teórica interroga al mismo tiempo las 191 unidades del corpus.
+      </p>
+
+      <div class="venn-layout">
+        <!-- Gráfico Venn SVG Interactivo (sin recuadro de focus) -->
+        <div class="venn-stage">
+          <svg class="venn-svg" viewBox="0 0 400 355" role="group" aria-label="Diagrama de Venn interactivo de tres pilares teóricos">
+            <!-- Globo 1: Discursivo-Enunciativo (Arriba Izquierda) -->
+            <g class="venn-node active" id="node-p1" onclick="selectPillar('p1')" role="button" aria-label="Pilar 1: Discursivo y Enunciación">
+              <circle class="venn-circle" cx="145" cy="132" r="98" fill="#D94E1F" stroke="#D94E1F" />
+              <text x="115" y="102" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">PILAR 01</text>
+              <text x="115" y="119" text-anchor="middle" fill="var(--text)" font-family="Inter, sans-serif" font-size="12" font-weight="800">Discurso y</text>
+              <text x="115" y="135" text-anchor="middle" fill="var(--text)" font-family="Inter, sans-serif" font-size="12" font-weight="800">Enunciación</text>
+              <text x="115" y="152" text-anchor="middle" fill="var(--text-secondary)" font-family="Inter, sans-serif" font-size="9.5">¿Cómo se dice?</text>
+            </g>
+
+            <!-- Globo 2: Sociotécnico y Rutinas (Arriba Derecha) -->
+            <g class="venn-node" id="node-p2" onclick="selectPillar('p2')" role="button" aria-label="Pilar 2: Rutinas y Oficio">
+              <circle class="venn-circle" cx="255" cy="132" r="98" fill="#16697A" stroke="#16697A" />
+              <text x="285" y="102" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">PILAR 02</text>
+              <text x="285" y="119" text-anchor="middle" fill="var(--text)" font-family="Inter, sans-serif" font-size="12" font-weight="800">Rutinas y</text>
+              <text x="285" y="135" text-anchor="middle" fill="var(--text)" font-family="Inter, sans-serif" font-size="12" font-weight="800">Oficio</text>
+              <text x="285" y="152" text-anchor="middle" fill="var(--text-secondary)" font-family="Inter, sans-serif" font-size="9.5">¿Qué pasa en el oficio?</text>
+            </g>
+
+            <!-- Globo 3: Plataformas y Verdad (Abajo Centro) -->
+            <g class="venn-node" id="node-p3" onclick="selectPillar('p3')" role="button" aria-label="Pilar 3: Plataformas y Verdad">
+              <circle class="venn-circle" cx="200" cy="232" r="98" fill="#6D4AFF" stroke="#6D4AFF" />
+              <text x="200" y="254" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">PILAR 03</text>
+              <text x="200" y="271" text-anchor="middle" fill="var(--text)" font-family="Inter, sans-serif" font-size="12" font-weight="800">Plataformas y Verdad</text>
+              <text x="200" y="288" text-anchor="middle" fill="var(--text-secondary)" font-family="Inter, sans-serif" font-size="9.5">¿En qué escenario de poder?</text>
+            </g>
+
+            <!-- Núcleo Central Convergente -->
+            <g pointer-events="none">
+              <rect x="148" y="158" width="104" height="34" rx="17" fill="var(--text)" />
+              <text x="200" y="174" text-anchor="middle" fill="var(--bg)" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">CORPUS EMPÍRICO</text>
+              <text x="200" y="185" text-anchor="middle" fill="var(--bg)" font-family="JetBrains Mono, monospace" font-size="8" opacity="0.85">191 unidades</text>
+            </g>
+          </svg>
+          <span class="venn-hint">Tocá un círculo para inspeccionar el pilar</span>
+        </div>
+
+        <!-- Panel dinámico conectado al Venn -->
+        <div class="pillar-panel" id="pillarPanel"></div>
+      </div>
+    </section>
+
+    <!-- ================= 05 · LOS 4 EJES DE ANÁLISIS (GRILLA 2x2) ================= -->
+    <section id="ejes" class="reveal">
+      <span class="sec-index">04 / Resultados empíricos</span>
+      <h2 class="sec-title">Los 4 ejes de análisis</h2>
+      <p class="sec-lead">
+        Seleccioná cualquiera de los cuatro ejes para desplegar su desarrollo completo y evidencia del corpus.
+      </p>
+
+      <div class="ejes-2x2">
+        <button class="eje-card" onclick="openModal('eje1')">
+          <div>
+            <span class="eje-num">Eje 01 · Lingüístico-discursivo</span>
+            <span class="eje-title">Construcción general de la IA en la prensa</span>
+            <p class="eje-summary">De distopía futura a hecho consumado (97% de uso), modalización categórica, destinatario endógeno y las 4 narrativas dominantes.</p>
+          </div>
+          <div class="eje-action"><span>Abrir análisis</span><span>→</span></div>
+        </button>
+
+        <button class="eje-card" onclick="openModal('eje2')">
+          <div>
+            <span class="eje-num">Eje 02 · Macro-económico</span>
+            <span class="eje-title">Empresas periodísticas vs. Big Tech</span>
+            <p class="eje-summary">Asimetría entre estructuras sólidas y poder líquido, denuncia de extractivismo ("robo"), tráfico Zero-Click y litigio judicial.</p>
+          </div>
+          <div class="eje-action"><span>Abrir análisis</span><span>→</span></div>
+        </button>
+
+        <button class="eje-card" onclick="openModal('eje3')">
+          <div>
+            <span class="eje-num">Eje 03 · Micro-sociológico</span>
+            <span class="eje-title">Impacto al interior de las redacciones</span>
+            <p class="eje-summary">Pasaje del miedo al reemplazo hacia protocolos de supervisión humana: tareas automatizables vs. tareas intocables.</p>
+          </div>
+          <div class="eje-action"><span>Abrir análisis</span><span>→</span></div>
+        </button>
+
+        <button class="eje-card" onclick="openModal('eje4')">
+          <div>
+            <span class="eje-num">Eje 04 · Ético y epistémico</span>
+            <span class="eje-title">Desinformación y régimen de verdad</span>
+            <p class="eje-summary">Criterio editorial vs. algoritmo, deepfakes estructurales, saturación de contenido sintético y relegitimación por trazabilidad.</p>
+          </div>
+          <div class="eje-action"><span>Abrir análisis</span><span>→</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 06 · CONCLUSIONES + COMPARADOR MACRO VS MICRO ================= -->
+    <section id="conclusiones" class="reveal">
+      <span class="sec-index">05 / Síntesis y cierre crítico</span>
+      <h2 class="sec-title">El desfase entre discurso y práctica</h2>
+      <p class="sec-lead">
+        La representación de la IA como amenaza no es monolítica: cambia según el lugar de enunciación y la escala de análisis.
+      </p>
+
+      <!-- Comparador interactivo Macro vs Micro -->
+      <div class="comparator-box">
+        <strong style="font-size: 0.94rem;">Comparador interactivo de escala:</strong>
+        <div class="toggle-switch" role="group" aria-label="Alternar escala macro o micro">
+          <button class="toggle-option active" id="btnMacro" onclick="setScale('macro')">Escala Macro · Empresarial</button>
+          <button class="toggle-option" id="btnMicro" onclick="setScale('micro')">Escala Micro · Redaccional</button>
+        </div>
+        <div id="scaleContent"></div>
+      </div>
+
+      <div class="manifesto-quote">
+        <span class="label">Nueva competencia en la Infosfera</span>
+        <p>
+          En un ecosistema saturado de contenidos sintéticos y posverdad (McIntyre, 2018), el periodismo debe dejar de competir por la velocidad algorítmica para competir por la <strong>certificación de autenticidad y trazabilidad</strong> (Floridi, 2014).
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>01 · Degradación previa</h3>
+          <p>El abuso previo del SEO y la <em>"economía del clic"</em> estandarizó contenidos y preparó el terreno para que las audiencias acepten síntesis automáticas.</p>
+        </div>
+        <div class="card">
+          <h3>02 · Condiciones materiales</h3>
+          <p>Defender al periodismo no se agota en leyes de propiedad intelectual: exige combatir la precarización y garantizar tiempo, formación y salarios dignos.</p>
+        </div>
+        <div class="card">
+          <h3>03 · Bien público</h3>
+          <p>Sostener la función social del periodismo más allá de la lógica mercantil de producción de datos como institución clave de la democracia.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 07 · BITÁCORA TRANSPARENTE DE USO DE IA ================= -->
+    <section id="bitacora" class="reveal">
+      <span class="sec-index">06 / Vigilancia epistemológica</span>
+      <h2 class="sec-title">Bitácora del uso de IA en la investigación</h2>
+      <p class="sec-lead">
+        Registro transparente de cómo se integró la IA generativa bajo supervisión humana estricta durante el desarrollo del TIF.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Premisa 1 · 100% Inteligencia Artesanal</h3>
+          <p>La lectura íntegra del corpus, la interpretación teórica, las decisiones epistémicas y la redacción definitiva estuvieron a cargo exclusivo del autor.</p>
+        </div>
+        <div class="card">
+          <h3>Premisa 2 · Entorno cerrado y trazable</h3>
+          <p>Cuaderno de investigación restringido exclusivamente a las fuentes teóricas y al corpus validado, evitando alucinaciones externas.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Asistencia operativa y cognitiva</h3>
+        <ul class="clean-list">
+          <li>Programación iterativa y depuración de scripts en Python (Google News RSS).</li>
+          <li>Auditoría cuantitativa de conteos y verificación de citas APA.</li>
+          <li>Encuadre normativo (reglamento TIF-UBA) y consulta semántica sobre la matriz.</li>
+        </ul>
+        <p style="margin-top: 1rem; font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.18rem; color: var(--text);">
+          “La IA carece de sentido si las preguntas realizadas por la parte humana de la ecuación no son significativas.”
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>Ramiro David Godoy · Comunicación Social (UBA) · 2026</span>
+    <a href="#inicio">Volver arriba ↑</a>
+  </footer>
+
+  <!-- ================= MODAL DE DETALLE PARA LOS 4 EJES ================= -->
+  <div class="modal-overlay" id="ejeModal" role="dialog" aria-modal="true" aria-labelledby="mTitle" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="sec-index" id="mKicker" style="margin-bottom:0.2rem;"></span>
+          <h3 id="mTitle" style="font-size:1.25rem; font-weight:800; line-height:1.22;"></h3>
+        </div>
+        <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-content" id="mBody"></div>
+      <div class="modal-foot">
+        <button class="btn-mini" id="mPrev" onclick="stepModal(-1)">← Anterior</button>
+        <button class="btn-mini" id="mNext" onclick="stepModal(1)">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= TEMA CLARO / OSCURO ================= */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeLabel').textContent = next === 'dark' ? 'Claro' : 'Oscuro';
+      document.getElementById('themeIcon').textContent = next === 'dark' ? '☀' : '◐';
+    }
+
+    /* ================= BARRA DE PROGRESO Y NAVEGACIÓN ACTIVA ================= */
+    const sections = document.querySelectorAll('main section');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('readProgress').style.width = pct + '%';
+
+      let currentId = 'inicio';
+      sections.forEach(sec => {
+        const top = sec.offsetTop - 120;
+        if (scrollTop >= top) currentId = sec.id;
+      });
+
+      navLinks.forEach(link => {
+        const active = link.getAttribute('href') === '#' + currentId;
+        link.classList.toggle('active', active);
+        if (active) {
+          link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      });
+    }, { passive: true });
+
+    /* ================= CONTADORES ANIMADOS AL HACER SCROLL ================= */
+    let countersStarted = false;
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !countersStarted) {
+          countersStarted = true;
+          document.querySelectorAll('.stat-value').forEach(el => {
+            const target = parseInt(el.dataset.target, 10);
+            const suffix = el.dataset.suffix || '';
+            const duration = 1100;
+            const start = performance.now();
+
+            function tick(now) {
+              const elapsed = now - start;
+              const progress = Math.min(elapsed / duration, 1);
+              const ease = 1 - Math.pow(1 - progress, 3);
+              el.textContent = Math.round(ease * target) + suffix;
+              if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+          });
+        }
+      });
+    }, { threshold: 0.35 });
+
+    const statsEl = document.getElementById('statsSection');
+    if (statsEl) statsObserver.observe(statsEl);
+
+    /* ================= REVEAL SUAVE DE SECCIONES ================= */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ================= DIAGRAMA DE VENN INTERACTIVO (3 PILARES) ================= */
+    const pillars = {
+      p1: {
+        tag: 'Pilar 01 · Lingüístico-discursivo (¿Cómo se dice?)',
+        color: 'var(--accent)',
+        title: 'Análisis Crítico del Discurso y Enunciación',
+        desc: 'Desarma las operaciones mediante las cuales la prensa construye certeza, denuncia o distancia frente a la IA, asignando roles de agencia y legitimidad.',
+        items: [
+          '<strong>Modalización y enunciación:</strong> Facticidad categórica, dictum vs. modalidades apreciativas (Maingueneau; Verón).',
+          '<strong>Poder y modelos de contexto:</strong> Estrategias discursivas de legitimación profesional (Van Dijk; Pérez y Zullo).'
+        ]
+      },
+      p2: {
+        tag: 'Pilar 02 · Sociotécnico (¿Qué pasa en el oficio?)',
+        color: 'var(--accent-2)',
+        title: 'Sociología del Periodismo y Rutinas de Producción',
+        desc: 'Analiza la transformación de las redacciones, la hibridación humano-algoritmo y la delimitación de competencias insustituibles.',
+        items: [
+          '<strong>Empresa informativa:</strong> Reconfiguración de inputs, rutinas y outputs (Rodrigo Alsina).',
+          '<strong>Tecnologías cognitivas y oficio:</strong> Automatización, multitasking y principios perdurables de verificación (Lassi; Salaverría; Kovach y Rosenstiel).'
+        ]
+      },
+      p3: {
+        tag: 'Pilar 03 · Economía política y verdad (¿En qué escenario?)',
+        color: 'var(--accent-3)',
+        title: 'Medios, Corporaciones Tecnológicas e Infosfera',
+        desc: 'Explica la asimetría estructural entre redacciones locales y plataformas globales, el extractivismo de datos y la crisis de autenticidad.',
+        items: [
+          '<strong>Asimetría y datificación:</strong> Estructuras sólidas frente al poder líquido pospanóptico y extractivismo de datasets (Bauman; Van Dijck; Crawford).',
+          '<strong>Régimen de verdad:</strong> Saturación de contenidos sintéticos, posverdad y certificación de autenticidad (Floridi; McIntyre).'
+        ]
+      }
+    };
+
+    function selectPillar(id) {
+      ['p1', 'p2', 'p3'].forEach(key => {
+        const node = document.getElementById('node-' + key);
+        if (node) node.classList.toggle('active', key === id);
+      });
+
+      const p = pillars[id];
+      const panel = document.getElementById('pillarPanel');
+      panel.style.borderLeft = `4px solid ${p.color}`;
+      panel.innerHTML = `
+        <span class="sec-index" style="margin-bottom:0.25rem; color:${p.color};">${p.tag}</span>
+        <h3 style="font-size:1.12rem; font-weight:800; margin-bottom:0.45rem;">${p.title}</h3>
+        <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:0.75rem;">${p.desc}</p>
+        <ul class="clean-list" style="font-size:0.9rem; color:var(--text-secondary);">
+          ${p.items.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+      `;
+    }
+    selectPillar('p1');
+
+    /* ================= COMPARADOR MACRO VS MICRO ================= */
+    const scaleViews = {
+      macro: {
+        tag: 'Nivel Corporativo e Institucional',
+        title: 'Discurso de resistencia, denuncia y disputa por sustentabilidad',
+        points: [
+          '<strong>Asimetría estructural:</strong> Medios con redacciones, salarios e impuestos frente a plataformas extraterritoriales (Bauman).',
+          '<strong>Extractivismo y tráfico:</strong> Denuncia de entrenamiento no compensado ("material robado") y ruptura de visitas por respuestas conversacionales.',
+          '<strong>Respuesta dual:</strong> Vía judicial (<em>Editorial Perfil vs. OpenAI y Microsoft</em>) y negociación institucional por licenciamiento (ADEPA).'
+        ]
+      },
+      micro: {
+        tag: 'Nivel Redaccional y Práctica Cotidiana',
+        title: 'Pragmatismo regulado, hibridación operativa y frontera ética',
+        points: [
+          '<strong>Adopción instalada:</strong> El 97% de los periodistas relevados ya utiliza herramientas de IA en su rutina laboral.',
+          '<strong>División del trabajo:</strong> Se delegan tareas mecánicas (desgrabaciones, SEO, resúmenes) pero se blindan las intocables (presencia en el lugar, fuentes, firma).',
+          '<strong>Tensión laboral:</strong> Convive la gobernanza editorial con la alerta sindical por precarización de puestos de trabajo.'
+        ]
+      }
+    };
+
+    function setScale(mode) {
+      document.getElementById('btnMacro').classList.toggle('active', mode === 'macro');
+      document.getElementById('btnMicro').classList.toggle('active', mode === 'micro');
+      const v = scaleViews[mode];
+      document.getElementById('scaleContent').innerHTML = `
+        <span class="sec-index" style="margin-bottom:0.25rem;">${v.tag}</span>
+        <h3 style="font-size:1.08rem; font-weight:800; margin-bottom:0.6rem;">${v.title}</h3>
+        <ul class="clean-list" style="font-size:0.91rem; color:var(--text-secondary);">
+          ${v.points.map(pt => `<li>${pt}</li>`).join('')}
+        </ul>
+      `;
+    }
+    setScale('macro');
+
+    /* ================= MODAL DE LOS 4 EJES ================= */
+    const modalKeys = ['eje1', 'eje2', 'eje3', 'eje4'];
+    let activeModalKey = 'eje1';
+
+    const modalData = {
+      eje1: {
+        kicker: 'Eje 01 · Dimensión Lingüístico-Discursiva',
+        title: 'Construcción general de la IA en los medios argentinos',
+        body: `
+          <div class="grid-2">
+            <div class="card">
+              <h3>De distopía a hecho consumado</h3>
+              <p>La IA deja de narrarse como especulación futura para presentarse como realidad cotidiana: el <strong>97% de los periodistas</strong> asegura utilizarla (<em>TN, 16/09/2026</em>).</p>
+            </div>
+            <div class="card">
+              <h3>Destinatario endógeno</h3>
+              <p>Predominan afirmaciones categóricas. No le habla solo al lector casual: es un discurso interno de la industria hacia la propia comunidad periodística.</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>4 narrativas dominantes</h3>
+            <ul class="clean-list">
+              <li><strong>1. Amenaza o crisis:</strong> Vínculo parasitario que afecta la sustentabilidad económica.</li>
+              <li><strong>2. Oportunidad o herramienta:</strong> Asistente técnico para optimizar rutinas bajo supervisión humana.</li>
+              <li><strong>3. Adaptación obligatoria:</strong> Imperativo de actualizarse o quedar obsoleto.</li>
+              <li><strong>4. Resistencia o contracultura:</strong> Defensa de los valores tradicionales del ecosistema informativo.</li>
+            </ul>
+          </div>
+        `
+      },
+      eje2: {
+        kicker: 'Eje 02 · Dimensión Macro-Económica',
+        title: 'Empresas periodísticas vs. corporaciones tecnológicas',
+        body: `
+          <div class="card" style="margin-bottom:0.9rem;">
+            <h3>Asimetría estructural (Bauman · Crawford)</h3>
+            <p>Estructuras sólidas (medios con redacciones, salarios y responsabilidad legal) frente a un poder líquido extraterritorial (OpenAI, Microsoft, Google) que concentra atención sin asumir costos informativos.</p>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>1. Apropiación de contenidos</h3>
+              <p>Extractivismo sin permiso ni pago para entrenar modelos: <em>“Se está haciendo con material robado... uso parasitario”</em> (<em>Perfil, 24/08/2026</em>).</p>
+            </div>
+            <div class="card">
+              <h3>2. Quiebre del pacto histórico</h3>
+              <p>Los modelos conversacionales responden con contenido periodístico e interrumpen el flujo de tráfico web hacia los portales.</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Estrategias de respuesta</h3>
+            <ul class="clean-list">
+              <li><strong>Respuesta judicial:</strong> Editorial Perfil vs. OpenAI y Microsoft (primer litigio hispanohablante).</li>
+              <li><strong>Negociación institucional:</strong> Reclamo por licenciamiento y pago por contenidos (ADEPA).</li>
+            </ul>
+          </div>
+        `
+      },
+      eje3: {
+        kicker: 'Eje 03 · Dimensión Micro-Sociológica',
+        title: 'Efectos de la IA en las redacciones',
+        body: `
+          <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:0.9rem;">
+            Informes como <em>ADEPA 2026</em> y <em>Periodismo IA (Personal Redacciones 5G)</em> muestran el paso hacia protocolos de supervisión humana innegociable.
+          </p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Tareas automatizables</h3>
+              <ul class="clean-list">
+                <li>Desgrabaciones y traducción</li>
+                <li>Minería de datos masiva</li>
+                <li>Resúmenes y estructuración preliminar</li>
+                <li>Optimización SEO y distribución</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Tareas intocables (diferencial humano)</h3>
+              <ul class="clean-list">
+                <li>Presencia en el lugar de los hechos</li>
+                <li>Relación de confianza con las fuentes</li>
+                <li>Investigación original y contraste</li>
+                <li>Criterio crítico, mirada propia y firma</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      eje4: {
+        kicker: 'Eje 04 · Dimensión Ética y Epistémica',
+        title: 'Fake news, deepfakes y régimen de verdad',
+        body: `
+          <div class="grid-3">
+            <div class="card">
+              <h3>Criterio vs. algoritmo</h3>
+              <p>Se iguala lo periodístico con lo viral, creando un espacio gris donde todo tiene la misma jerarquía.</p>
+            </div>
+            <div class="card">
+              <h3>Desinformación estructural</h3>
+              <p>La IA masifica la falsificación y los deepfakes sin conciencia, contexto ni responsabilidad.</p>
+            </div>
+            <div class="card">
+              <h3>Saturación sintética</h3>
+              <p>Contenidos pasteurizados y sitios fantasmas que erosionan la confianza pública (<em>El Destape, 24/08/2026</em>).</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Defensa del régimen de verdad</h3>
+            <p>Frente a la marea sintética, la prensa se relegitima como institución de verificación mediante trazabilidad de fuentes, chequeo fáctico y responsabilidad editorial.</p>
+          </div>
+        `
+      }
+    };
+
+    function openModal(key) {
+      activeModalKey = key;
+      const idx = modalKeys.indexOf(key);
+      const data = modalData[key];
+      document.getElementById('mKicker').textContent = data.kicker;
+      document.getElementById('mTitle').textContent = data.title;
+      document.getElementById('mBody').innerHTML = data.body;
+      document.getElementById('mBody').scrollTop = 0;
+      document.getElementById('mPrev').disabled = idx <= 0;
+      document.getElementById('mNext').disabled = idx >= modalKeys.length - 1;
+      document.getElementById('ejeModal').classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+
+    function stepModal(dir) {
+      const next = modalKeys.indexOf(activeModalKey) + dir;
+      if (next >= 0 && next < modalKeys.length) openModal(modalKeys[next]);
+    }
+
+    function closeModal() {
+      document.getElementById('ejeModal').classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'ejeModal') closeModal();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
